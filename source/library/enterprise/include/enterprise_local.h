@@ -66,7 +66,8 @@ void EPMapCartridge(int size);                                                  
 //      Media (enterprise_media.c)
 //
 extern bool epInterruptsStarted;                                                    // EXOS has set its interrupts up
-void EPStartupUpdate(void);                                                         // Each frame : typing once started
+void EPStartupUpdate(void);
+void EPStartupCancel(void);                                                         // Nothing waiting to be typed                                                         // Each frame : typing once started
 
 //
 //      Debugger

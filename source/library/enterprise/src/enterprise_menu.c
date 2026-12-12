@@ -14,7 +14,7 @@
 //      directory.
 //
 //          Up, Down, Page Up, Page Down    Move
-//          Left, Right                     Change the memory or the speed
+//          Left, Right                     Change the memory, the speed or fast boot
 //          Return                          Do it, or choose a file
 //          Backspace                       Back (from the files), or close
 //          F12                             Close
@@ -54,7 +54,7 @@
 
 extern uint8_t debuggerFont[];                                                      // 5 x 7, $20-$7F
 
-enum { ITEM_RESET,ITEM_COLD,ITEM_MEMORY,ITEM_SPEED,ITEM_CART,ITEM_DISKA,ITEM_DISKB,ITEM_TAPE,ITEM_PROGRAM,ITEM_COUNT };
+enum { ITEM_RESET,ITEM_COLD,ITEM_MEMORY,ITEM_SPEED,ITEM_FASTBOOT,ITEM_CART,ITEM_DISKA,ITEM_DISKB,ITEM_TAPE,ITEM_PROGRAM,ITEM_COUNT };
 enum { BROWSE_CART,BROWSE_DISKA,BROWSE_DISKB,BROWSE_TAPE,BROWSE_PROGRAM };
 
 typedef struct {
@@ -72,6 +72,10 @@ static char text[ROWS][COLUMNS+1];
 static uint32_t ink[ROWS];
 static bool inverse[ROWS];
 static int pendingMemory,pendingSpeed;
+static bool boxDrawn = false;                                                        // The box is on the display
+static char shownText[ROWS][COLUMNS+1];                                             // What each row on it shows
+static uint32_t shownInk[ROWS];
+static bool shownInverse[ROWS];
 
 static const int memorySizes[] = { 64,128,256,512,1024,2048 };
 #define MEMORY_COUNT    (6)
@@ -190,6 +194,7 @@ static void _DrawMain(void) {
                 if (pendingSpeed == 0) strcpy(line,"Speed     < as fast as it goes >");
                 else snprintf(line,sizeof(line),"Speed     < %dMHz >",pendingSpeed);
                 break;
+            case ITEM_FASTBOOT: snprintf(line,sizeof(line),"Fast boot < %s >",EPGetFastBoot() ? "on" : "off");break;
             case ITEM_CART: s = EPGetCartridge();snprintf(line,sizeof(line),"Cartridge  %s",s ? _Leaf(s) : "(none)");break;
             case ITEM_DISKA: s = EPGetDisk(0);snprintf(line,sizeof(line),"Disk A:    %s",s ? _Leaf(s) : "(none)");break;
             case ITEM_DISKB: s = EPGetDisk(1);snprintf(line,sizeof(line),"Disk B:    %s",s ? _Leaf(s) : "(none)");break;
@@ -231,19 +236,28 @@ static void _DrawBrowse(void) {
     _Print(ROWS - 1,"F12 close",COLOUR_DIM);
 }
 
+//
+//      Only the rows that have changed are drawn, each character cell overwritten where it
+//      is, so nothing blank is ever on the display (the display reads it all the time).
+//
 static void _Draw(void) {
     if (browsing) _DrawBrowse(); else _DrawMain();
     uint8_t *fb = DSPGetFrameBuffer();
     if (fb == NULL) return;
-    DSPFillRect(BOX_X,BOX_Y,BOX_WIDTH,BOX_HEIGHT,COLOUR_BORDER);
-    for (int row = 0;row < ROWS;row++) {
-        for (int col = 0;col < COLUMNS;col++) {
-            uint32_t fg = ink[row],bg = COLOUR_PAPER;
-            if (inverse[row]) { fg = COLOUR_PAPER;bg = COLOUR_INK; }
-            _DrawCharacter(fb,col,row,text[row][col],fg,bg);
-        }
+    if (!boxDrawn) {                                                                // Opened : the box, and every row.
+        DSPFillRect(BOX_X,BOX_Y,BOX_WIDTH,BOX_HEIGHT,COLOUR_BORDER);
+        DSPFlush(BOX_Y,BOX_HEIGHT);
+        for (int row = 0;row < ROWS;row++) shownText[row][0] = '\0';
+        boxDrawn = true;
     }
-    DSPFlush(BOX_Y,BOX_HEIGHT);
+    for (int row = 0;row < ROWS;row++) {
+        if (strcmp(shownText[row],text[row]) == 0 && shownInk[row] == ink[row] && shownInverse[row] == inverse[row]) continue;
+        uint32_t fg = ink[row],bg = COLOUR_PAPER;
+        if (inverse[row]) { fg = COLOUR_PAPER;bg = COLOUR_INK; }
+        for (int col = 0;col < COLUMNS;col++) _DrawCharacter(fb,col,row,text[row][col],fg,bg);
+        DSPFlush(BOX_Y + (row + 1) * CELL_H,CELL_H);
+        strcpy(shownText[row],text[row]);shownInk[row] = ink[row];shownInverse[row] = inverse[row];
+    }
 }
 
 // *******************************************************************************************
@@ -260,7 +274,7 @@ static bool _Pressed(uint8_t key) {
 }
 
 static void _Close(void) {
-    open = false;releasing = true;browsing = false;
+    open = false;releasing = true;browsing = false;boxDrawn = false;
     DaveClearSound();
     SNDMute(false);
     NickRedrawAll();
@@ -335,6 +349,7 @@ static void _DoItem(void) {
         case ITEM_COLD: EPReset(true);_Close();break;
         case ITEM_MEMORY: if (pendingMemory != EPGetMemory()) EPSetMemory(pendingMemory);_Close();break;
         case ITEM_SPEED: _Close();break;
+        case ITEM_FASTBOOT: _Close();break;
         case ITEM_CART: _StartBrowse(BROWSE_CART);break;
         case ITEM_DISKA: _StartBrowse(BROWSE_DISKA);break;
         case ITEM_DISKB: _StartBrowse(BROWSE_DISKB);break;
@@ -350,6 +365,7 @@ static void _Change(int direction) {
         n += direction;
         if (n >= 0 && n < MEMORY_COUNT) pendingMemory = memorySizes[n];
     }
+    if (item == ITEM_FASTBOOT) EPSetFastBoot(!EPGetFastBoot());
     if (item == ITEM_SPEED) {                                                       // 4, 8 .. 32, then flat out (0)
         int s = (pendingSpeed == 0) ? EP_MAX_MHZ + 4 : pendingSpeed;
         s += direction * 4;

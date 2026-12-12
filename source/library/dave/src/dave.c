@@ -14,7 +14,8 @@
 //      period n changes every n+1 ticks, so its square wave is 125,000 / (n+1) Hz.
 //
 //      The polynomial counters are clocked every tick ; a distorted channel takes the
-//      counter's bit when it would change, rather than changing. The filters and ring
+//      counter's bit when it would change, rather than changing. Each counter's sequence of
+//      bits is made once, as a table, so the counters are just positions in them. The filters and ring
 //      modulators are done simply : a high pass filter holds its channel's output on the
 //      rising edge of its clock channel, and gives what has changed since (exclusive or) ;
 //      the noise's low pass filter only lets the noise change on channel 2's rising edge ;
@@ -23,6 +24,13 @@
 //      The samples are made as the machine runs (in its time, not the PC's) into a
 //      buffer, so sound and the program stay together, and programs that play samples
 //      through the D/A mode work. Each sample is the average of the ticks it covers.
+//
+//      For speed, only the ticks where something happens (a tone channel's counter running
+//      out, the noise clock, the 1ms timer) are worked out one by one. Between them the
+//      outputs can't change, so those ticks are counted all at once. A channel (or the noise)
+//      that nothing heard, the timer or the noise depends on isn't followed edge by edge at
+//      all : only where it has got to is worked out. (Its filter latch isn't updated
+//      meanwhile ; it is again from its next edge.)
 //
 
 #include <string.h>
@@ -46,8 +54,16 @@ static CHANNEL tone[3];
 static uint8_t regs[16];                                                            // $A0-$AF as written
 static int sampleRate;
 
-static uint32_t poly4,poly5,poly7,poly17;                                           // The polynomial counters
-static int poly17Length;
+typedef struct {
+    uint32_t    *bits;                                                              // The sequence, a bit a tick
+    int         period;                                                             // Its length
+} POLYTABLE;
+
+static uint32_t bits4[1],bits5[1],bits7[4],bits9[16],bits11[64],bits15[1024],bits17[4096];
+static POLYTABLE poly4 = { bits4 },poly5 = { bits5 },poly7 = { bits7 },
+                 poly17s[4] = { { bits17 },{ bits15 },{ bits11 },{ bits9 } };       // 17, 15, 11, 9 bits
+static int poly17Select;                                                            // Which of those
+static uint32_t polyTicks;                                                          // Ticks since reset
 static bool noiseOutput,noiseRising,noiseLatch,noiseHeld;
 static int noiseDivider;
 
@@ -57,6 +73,7 @@ static bool timerLatch,secondLatch,int1Latch,int2Latch;
 static bool timerEnable,secondEnable,int1Enable,int2Enable;
 static bool int1Low,int2Low;                                                        // The inputs (active low)
 static int extraLeft,extraRight;
+static bool changed = true;                                                          // Registers written since the last run
 
 static int16_t buffer[BUFFER_FRAMES * 2];                                           // Samples, stereo
 static volatile int writeIndex,readIndex;
@@ -69,8 +86,28 @@ static int16_t lastLeft,lastRight;
  *
  * @param[in]  rate  The sound output's sample rate.
  */
+static uint32_t _Shift(uint32_t v,int length,int tap);
+static void _MakeTable(POLYTABLE *t,int length,int tap,int maxBits) {
+    uint32_t v = 1;
+    int n = 0;
+    memset(t->bits,0,(maxBits + 31) / 32 * 4);
+    do {                                                                            // Bit n : after n shifts,
+        if (v & 1) t->bits[n >> 5] |= 1u << (n & 31);                              // until it repeats.
+        v = _Shift(v,length,tap);
+        n++;
+    } while (v != 1 && n < maxBits);
+    t->period = n;
+}
+
 void DaveInitialise(int rate) {
     sampleRate = rate;
+    _MakeTable(&poly4,4,3,15);
+    _MakeTable(&poly5,5,3,31);
+    _MakeTable(&poly7,7,6,127);
+    _MakeTable(&poly17s[0],17,14,131071);
+    _MakeTable(&poly17s[1],15,14,32767);
+    _MakeTable(&poly17s[2],11,9,2047);
+    _MakeTable(&poly17s[3],9,5,511);
     DaveReset();
 }
 
@@ -79,8 +116,8 @@ void DaveInitialise(int rate) {
  */
 void DaveReset(void) {
     memset(tone,0,sizeof(tone));
-    memset(regs,0,sizeof(regs));
-    poly4 = poly5 = poly7 = poly17 = 1;poly17Length = 17;
+    memset(regs,0,sizeof(regs));changed = true;
+    polyTicks = 0;poly17Select = 0;
     noiseOutput = noiseRising = noiseLatch = noiseHeld = false;
     noiseDivider = 0;
     msCounter = fiftyCounter = secondCounter = 0;
@@ -97,7 +134,7 @@ void DaveReset(void) {
 void DaveWrite(uint8_t reg,uint8_t data) {
     if (reg >= 0xA0 && reg <= 0xAF) {
         int r = reg - 0xA0;
-        regs[r] = data;
+        regs[r] = data;changed = true;
         if (r < 6) {                                                                // Tone channels : period and type
             CHANNEL *c = &tone[r >> 1];
             c->period = regs[r & 0xFE] | ((regs[r | 1] & 0x0F) << 8);
@@ -105,7 +142,7 @@ void DaveWrite(uint8_t reg,uint8_t data) {
             c->highPass = (regs[r | 1] & 0x40) != 0;
             c->ringModulate = (regs[r | 1] & 0x80) != 0;
         }
-        if (r == 6) poly17Length = (int[]){ 17,15,11,9 }[(data >> 2) & 3];
+        if (r == 6) poly17Select = (data >> 2) & 3;
         return;
     }
     if (reg == 0xB4) {                                                              // Interrupt enables and resets : a
@@ -148,6 +185,7 @@ void DaveSetInt2(bool low) {
 }
 
 void DaveSetExtraLevel(int left,int right) {
+    if (left != extraLeft || right != extraRight) changed = true;
     extraLeft = left;extraRight = right;
 }
 
@@ -160,10 +198,18 @@ void DaveSetExtraLevel(int left,int right) {
 //
 //      Linear feedback shift registers : the bit out is bit 0.
 //
-static inline uint32_t _Shift(uint32_t v,int length,int tap) {
+static uint32_t _Shift(uint32_t v,int length,int tap) {
     uint32_t bit = ((v >> 0) ^ (v >> (length - tap))) & 1;
     v = (v >> 1) | (bit << (length - 1));
     return v == 0 ? 1 : v;
+}
+
+//
+//      A counter's bit now : where it is in its sequence.
+//
+static inline bool _PolyBit(const POLYTABLE *t) {
+    uint32_t n = polyTicks % t->period;
+    return (t->bits[n >> 5] >> (n & 31)) & 1;
 }
 
 //
@@ -180,10 +226,7 @@ static inline void _TimerTick(void) {
  */
 static void _Tick(void) {
     bool swap = (regs[6] & 0x10) != 0;                                              // Swap the 17 and 7 bit counters
-    poly4 = _Shift(poly4,4,3);
-    poly5 = _Shift(poly5,5,3);
-    poly7 = _Shift(poly7,7,6);
-    poly17 = _Shift(poly17,poly17Length,poly17Length == 9 ? 5 : (poly17Length == 11 ? 9 : (poly17Length == 15 ? 14 : 14)));
+    polyTicks++;
     uint8_t sync = regs[7];
     int timerSource = (regs[7] >> 5) & 3;
     for (int i = 0;i < 3;i++) {                                                     // The tone channels
@@ -195,9 +238,9 @@ static void _Tick(void) {
         bool was = c->output;
         switch (c->distortion) {
             case 0: c->output = !c->output;break;
-            case 1: c->output = poly4 & 1;break;
-            case 2: c->output = poly5 & 1;break;
-            case 3: c->output = (swap ? poly17 : poly7) & 1;break;
+            case 1: c->output = _PolyBit(&poly4);break;
+            case 2: c->output = _PolyBit(&poly5);break;
+            case 3: c->output = _PolyBit(swap ? &poly17s[poly17Select] : &poly7);break;
         }
         c->rising = c->output && !was;
         if (timerSource == 2 + i) _TimerTick();                                     // Tone 0 or 1 as the timer
@@ -210,7 +253,7 @@ static void _Tick(void) {
     }
     if (clock) {
         bool was = noiseOutput;
-        noiseOutput = ((swap ? poly7 : poly17) & 1) != 0;
+        noiseOutput = _PolyBit(swap ? &poly7 : &poly17s[poly17Select]);
         noiseRising = noiseOutput && !was;
     }
     if (++msCounter == TICKS_PER_MS) {                                              // 1kHz, 50Hz, 1Hz
@@ -255,26 +298,29 @@ static void _Outputs(int *out) {
     out[0] = o0;out[1] = o1;out[2] = o2;out[3] = on;
 }
 
-/**
- * @brief      Run for a time : the timers, interrupts and the sound.
- *
- * @param[in]  microseconds  The time (in the machine's time)
- */
-void DaveRun(int microseconds) {
-    static int remainder = 0;
-    remainder += microseconds;
-    int ticks = remainder / 4;
-    remainder -= ticks * 4;
-    while (ticks-- > 0) {
-        _Tick();
-        int out[4],left = 0,right = 0;
-        _Outputs(out);
-        if (regs[7] & 0x08) left = 4 * (regs[8] & 0x3F);                            // D/A : channel 0's amplitude
-        else for (int i = 0;i < 4;i++) if (out[i]) left += regs[8 + i] & 0x3F;
-        if (regs[7] & 0x10) right = 4 * (regs[12] & 0x3F);
-        else for (int i = 0;i < 4;i++) if (out[i]) right += regs[12 + i] & 0x3F;
-        sumLeft += left + extraLeft;sumRight += right + extraRight;sumCount++;
-        sampleAcc += sampleRate;
+//
+//      The output level of each side now.
+//
+static void _Level(int *left,int *right) {
+    int out[4];
+    _Outputs(out);
+    *left = *right = 0;
+    if (regs[7] & 0x08) *left = 4 * (regs[8] & 0x3F);                               // D/A : channel 0's amplitude
+    else for (int i = 0;i < 4;i++) if (out[i]) *left += regs[8 + i] & 0x3F;
+    if (regs[7] & 0x10) *right = 4 * (regs[12] & 0x3F);
+    else for (int i = 0;i < 4;i++) if (out[i]) *right += regs[12 + i] & 0x3F;
+    *left += extraLeft;*right += extraRight;
+}
+
+//
+//      n ticks at this level into the samples.
+//
+static void _Accumulate(int n,int left,int right) {
+    while (n > 0) {
+        int toSample = (TICKS_PER_MS * 1000 - sampleAcc + sampleRate - 1) / sampleRate;
+        int t = n < toSample ? n : toSample;
+        sumLeft += left * t;sumRight += right * t;sumCount += t;
+        sampleAcc += t * sampleRate;n -= t;
         if (sampleAcc >= TICKS_PER_MS * 1000) {                                     // A sample's worth of ticks
             sampleAcc -= TICKS_PER_MS * 1000;
             int next = (writeIndex + 1) % BUFFER_FRAMES;
@@ -286,6 +332,112 @@ void DaveRun(int microseconds) {
             }
             sumLeft = sumRight = sumCount = 0;
         }
+    }
+}
+
+//
+//      Which of the tone channels (bits 0-2) and the noise (bit 3) must be followed edge by
+//      edge : those that can be heard, and those that something heard, the timer or the
+//      noise depends on. The rest are only moved on (_SkipChannel, _SkipNoise).
+//
+static int _Needed(void) {
+    bool left = !(regs[7] & 0x08),right = !(regs[7] & 0x10);                        // (Not the D/A mode.)
+    bool heard[4];
+    for (int i = 0;i < 4;i++) heard[i] = (left && (regs[8 + i] & 0x3F)) || (right && (regs[12 + i] & 0x3F));
+    int timer = ((regs[7] >> 5) & 3) - 2,noiseClock = (regs[6] & 3) - 1;
+    bool noise = heard[3] || (heard[1] && tone[1].ringModulate) || (heard[2] && tone[2].highPass);
+    bool t0 = heard[0] || (heard[2] && tone[2].ringModulate) || (heard[3] && (regs[6] & 0x40));
+    bool t1 = heard[1] || (heard[3] && (regs[6] & 0x80)) || (heard[0] && tone[0].highPass);
+    bool t2 = heard[2] || (heard[0] && tone[0].ringModulate) || (heard[1] && tone[1].highPass) ||
+              (heard[3] && (regs[6] & 0x20));
+    if (timer == 0 || noiseClock == 0) t0 = true;                                  // (The noise's clock always, so
+    if (timer == 1 || noiseClock == 1) t1 = true;                                  // the noise is right when heard.)
+    if (noiseClock == 2) t2 = true;
+    return (t0 ? 1 : 0) | (t1 ? 2 : 0) | (t2 ? 4 : 0) | (noise ? 8 : 0);
+}
+
+//
+//      Move a channel on n ticks (in which it isn't followed) : its counter, and its output
+//      as it was set the last time the counter ran out.
+//
+static void _SkipChannel(int i,int n) {
+    CHANNEL *c = &tone[i];
+    c->rising = false;
+    if (regs[7] & (1 << i)) { c->counter = c->period;return; }                      // Held
+    if (c->counter + 1 > n) { c->counter -= n;return; }                             // Doesn't run out
+    int after = n - (c->counter + 1);                                               // Ticks after it first does
+    int times = 1 + after / (c->period + 1);
+    int last = (c->counter + 1) + (times - 1) * (c->period + 1);                    // When it last does (1 = next tick)
+    c->counter = c->period - after % (c->period + 1);
+    uint32_t saved = polyTicks;
+    polyTicks += last;                                                              // (The counters, at that tick.)
+    switch (c->distortion) {
+        case 0: if (times & 1) c->output = !c->output;break;
+        case 1: c->output = _PolyBit(&poly4);break;
+        case 2: c->output = _PolyBit(&poly5);break;
+        case 3: c->output = _PolyBit((regs[6] & 0x10) ? &poly17s[poly17Select] : &poly7);break;
+    }
+    polyTicks = saved;
+}
+
+//
+//      The same for the noise, when it is clocked at 31.25kHz.
+//
+static void _SkipNoise(int n) {
+    noiseRising = false;
+    if ((regs[6] & 3) != 0) return;
+    int first = 8 - (noiseDivider & 7);                                             // Ticks to its next clock
+    if (first <= n) {
+        uint32_t saved = polyTicks;
+        polyTicks += first + (n - first) / 8 * 8;                                   // Its last clock
+        noiseOutput = _PolyBit((regs[6] & 0x10) ? &poly7 : &poly17s[poly17Select]);
+        polyTicks = saved;
+    }
+    noiseDivider += n;
+}
+
+/**
+ * @brief      Run for a time : the timers, interrupts and the sound.
+ *
+ * @param[in]  microseconds  The time (in the machine's time)
+ */
+void DaveRun(int microseconds) {
+    static int remainder = 0;
+    remainder += microseconds;
+    int ticks = remainder / 4;
+    remainder -= ticks * 4;
+    static int left,right,needed;                                                   // The level, as the last run left it
+    if (changed) {                                                                  // (Unless the registers changed.)
+        changed = false;
+        for (int i = 0;i < 3;i++) tone[i].rising = false;
+        noiseRising = false;
+        _Level(&left,&right);
+        needed = _Needed();
+    }
+    while (ticks > 0) {
+        int n = ticks;                                                              // Ticks to the next thing that happens
+        for (int i = 0;i < 3;i++) {
+            if (!(needed & (1 << i))) continue;                                     // (Not followed.)
+            if (!(regs[7] & (1 << i)) && tone[i].counter + 1 < n) n = tone[i].counter + 1;
+        }
+        if ((needed & 8) && (regs[6] & 3) == 0 && 8 - (noiseDivider & 7) < n) n = 8 - (noiseDivider & 7);
+        if (TICKS_PER_MS - msCounter < n) n = TICKS_PER_MS - msCounter;
+        int quiet = n - 1;                                                          // Nothing happens in these.
+        if (quiet > 0) {
+            for (int i = 0;i < 3;i++) {
+                if (!(needed & (1 << i))) _SkipChannel(i,quiet);
+                else if (regs[7] & (1 << i)) tone[i].counter = tone[i].period;
+                else tone[i].counter -= quiet;
+            }
+            if (!(needed & 8)) _SkipNoise(quiet);
+            else if ((regs[6] & 3) == 0) noiseDivider += quiet;                     // (Only counts for the noise.)
+            msCounter += quiet;polyTicks += quiet;
+            _Accumulate(quiet,left,right);
+        }
+        _Tick();                                                                    // The one where it does.
+        _Level(&left,&right);
+        _Accumulate(1,left,right);
+        ticks -= n;                                                                 // (It stays at that level.)
     }
 }
 

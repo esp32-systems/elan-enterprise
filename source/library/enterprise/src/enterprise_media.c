@@ -358,6 +358,11 @@ void EPTypeWhenReady(const char *text) {
 /**
  * @brief      Each frame : count down to typing, then type ; flat out until it is typed.
  */
+void EPStartupCancel(void) {
+    pendingFrames = -1;
+    EPSetTurbo(false);
+}
+
 void EPStartupUpdate(void) {
     if (pendingFrames > 0 && epInterruptsStarted && --pendingFrames == 0) {
         if (!pendingStarted) {                                                      // EXOS's logo waits for a key.

@@ -12,7 +12,8 @@ It is a basic emulation of the hardware, not cycle-exact : the Z80 runs a scanli
 | **Disks** | Up to four drives (A: to D:) of disk images (`.img`, `.dsk`, 720K and other sizes), through EXDOS 1.3. Whatever is written to a disk goes into its image file straight away. |
 | **Programs (.com)** | A `.com` file, plus any files next to it, is put on a disk made in memory, and loaded with `LOAD "A:NAME.COM"`. |
 | **Tapes** | ep128emu `.tap` files and `.wav` recordings, on the tape input. |
-| **The menu (F12)** | Choose a cartridge, disk A: or B:, a tape or a program to run; reset; the memory size (64K to 2048K); the CPU speed (4MHz to 32MHz in 4MHz steps, or as fast as it will go). The Enterprise stops while the menu is open. |
+| **Fast boot** | A cold start runs flat out through EXOS's memory test and logo, so BASIC is ready in about a second. It can be turned off. |
+| **The menu (F12)** | Choose a cartridge, disk A: or B:, a tape or a program to run; reset; the memory size (64K to 2048K); fast boot; the CPU speed (4MHz to 32MHz in 4MHz steps, or as fast as it will go). The Enterprise stops while the menu is open. |
 | **The debugger (F10)** | The Z80's registers, its code disassembled, the paging and memory. Step, step over, run to a breakpoint, reset. |
 | **A PC keyboard** | Mapped to the Enterprise's by position. The arrow keys are the cursor keys and also joystick 1, with Right Alt as fire. |
 | **USB gamepads** | Gamepad 1 is joystick 1 (and the cursor keys, fire is SPACE); gamepad 2 is joystick 2. |

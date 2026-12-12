@@ -31,6 +31,8 @@ int EPGetSpeed(void);
 bool EPIsFlatOut(void);
 void EPSetTurbo(bool on);                                                           // Flat out for now (starting up)
 bool EPIsTurbo(void);
+void EPSetFastBoot(bool on);                                                        // Cold resets : flat out, past the logo
+bool EPGetFastBoot(void);
 uint8_t EPReadMemory(uint16_t address);                                             // As the Z80 sees it
 void EPWriteMemory(uint16_t address,uint8_t data);
 uint8_t EPGetPage(int page);                                                        // The segment in page 0-3

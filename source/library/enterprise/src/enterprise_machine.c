@@ -47,7 +47,8 @@ static bool turbo = false;
 static int cyclesOver = 0;
 static uint32_t frameMicroseconds;
 uint64_t epTimeCPU,epTimeVideo,epTimeOther;
-bool epInterruptsStarted = false;                                                   // EXOS has set the interrupts up
+bool epInterruptsStarted = false;
+static bool fastBoot = true;                                                        // Cold resets flat out (see EPSetFastBoot)                                                   // EXOS has set the interrupts up
 
 #define ROM_SIZE        (0x8000 + 0x8000 + 0x10000)                                 // EXOS, EXDOS, cartridge
 #define CART_AREA       (romArea + 0x10000)
@@ -269,6 +270,8 @@ void EPReset(bool cold) {
     EPDiskReset();
     Z80Reset();
     cyclesOver = 0;
+    EPStartupCancel();
+    if (cold && fastBoot) EPTypeWhenReady("");                                      // (Nothing to type.)
 }
 
 // *******************************************************************************************
@@ -286,6 +289,13 @@ void EPSetSpeed(int mhz) {
 int EPGetSpeed(void) { return speedMHz; }
 bool EPIsFlatOut(void) { return speedMHz == 0 || turbo || EPTapeMotorOn(); }
 void EPSetTurbo(bool on) { turbo = on; }
+
+//
+//      Fast boot : a cold reset runs flat out through EXOS's memory test, a key is pressed
+//      for the logo, and it goes back to its speed once BASIC (or whatever) has started.
+//
+void EPSetFastBoot(bool on) { fastBoot = on; }
+bool EPGetFastBoot(void) { return fastBoot; }
 bool EPIsTurbo(void) { return turbo; }
 
 // *******************************************************************************************

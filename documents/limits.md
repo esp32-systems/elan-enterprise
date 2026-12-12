@@ -46,4 +46,4 @@ The aim is a basic emulation that runs the Enterprise's software, not cycle accu
 
 ## Starting and typing
 
-- `-type`, `-tape` and `-com` wait until EXOS has set up its interrupts, press a key to pass the logo, then wait another 600 frames (with the machine running flat out) before typing. Software that starts differently (with another cartridge, say) may need a different `-type`.
+- Fast boot, `-type`, `-tape` and `-com` wait until EXOS has set up its interrupts, press a key to pass the logo, then wait another 600 frames (with the machine running flat out) before typing. Software that starts differently (with another cartridge, say) may need a different `-type`, or fast boot off.

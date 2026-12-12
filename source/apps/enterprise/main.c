@@ -23,6 +23,7 @@
 //          -memory <K>         64, 128 (the default), 256, 512, 1024 or 2048
 //          -speed <MHz>        4 (the default), 8 .. 32 ; "max" as fast as it goes
 //          -type <text>        Type it once started : \n is ENTER
+//          -fastboot <on|off>  Start flat out, past the logo (on, the default)
 //          -screenshot <file>  With -frames : save the display (.bmp) then
 //          -frames <n>         stop after n frames
 //
@@ -37,7 +38,7 @@
 static const char *cartOption = NULL,*tapeOption = NULL,*comOption = NULL,*typeOption = NULL;
 static const char *diskOption[4] = { NULL,NULL,NULL,NULL };
 static const char *screenshot = NULL;
-static int memoryOption = 0,speedOption = -1,framesOption = 0;
+static int memoryOption = 0,speedOption = -1,framesOption = 0,fastBootOption = -1;
 
 /**
  * @brief      Read the command line (the runtime's ; the board has none).
@@ -56,6 +57,7 @@ static void _Options(void) {
         if (strcmp(option,"-type") == 0) typeOption = value;
         if (strcmp(option,"-memory") == 0) memoryOption = atoi(value);
         if (strcmp(option,"-speed") == 0) speedOption = (strcasecmp(value,"max") == 0) ? 0 : atoi(value);
+        if (strcmp(option,"-fastboot") == 0) fastBootOption = (strcasecmp(value,"off") != 0);
         if (strcmp(option,"-screenshot") == 0) screenshot = value;
         if (strcmp(option,"-frames") == 0) framesOption = atoi(value);
     }
@@ -98,6 +100,7 @@ static void _Screenshot(const char *name) {
 static void _Setup(void) {
     if (memoryOption != 0) EPSetMemory(memoryOption);
     if (speedOption >= 0) EPSetSpeed(speedOption);
+    if (fastBootOption >= 0) EPSetFastBoot(fastBootOption);
     if (cartOption != NULL) {
         if (strcasecmp(cartOption,"none") == 0) EPInsertCartridge(NULL);
         else if (strcasecmp(cartOption,"basic") == 0) EPInsertCartridge("");

@@ -27,7 +27,7 @@ In `source/apps/enterprise` :
 make run
 ```
 
-This builds it and opens a window. EXOS checks the memory, then shows the ENTERPRISE logo. Press a key, and IS-BASIC starts.
+This builds it and opens a window, and IS-BASIC is ready in about a second. That is fast boot : after a cold reset the machine runs flat out through EXOS's memory test (`TESTING FF`, `FE` … one 16K segment at a time), a key is pressed for the ENTERPRISE logo, and it goes back to its normal speed once BASIC has started. With fast boot off (`-fastboot off`, or the menu), it starts as a real Enterprise does : about 5 seconds of memory test, then the logo, which waits for a key.
 
 Options go after `ARGS=`, in quotes : `make run ARGS="-disk games.img -speed 8"`. The built program is `source/build/enterprise`, and it runs in `source/runtime`.
 
@@ -41,6 +41,7 @@ Options go after `ARGS=`, in quotes : `make run ARGS="-disk games.img -speed 8"`
 | `-memory <K>` | 64, 128 (the default), 256, 512, 1024 or 2048 |
 | `-speed <MHz>` | 4 (the default), 8, 12 … 32, or `max` for as fast as it will go |
 | `-type <text>` | Type this once BASIC has started. `\n` is ENTER |
+| `-fastboot <on\|off>` | Fast boot (see above) : on, the default, or off |
 | `-debug` | Start in the debugger, stopped |
 | `-headless` | No window or sound (for testing) |
 | `-frames <n>` | Stop after n frames (a 50th of a second each) |
@@ -106,7 +107,7 @@ F12 opens the menu over the display, and the Enterprise stops until it is closed
 | Key | |
 | --- | --- |
 | Up, Down | Choose |
-| Left, Right | Change the memory size or the speed |
+| Left, Right | Change the memory size, the speed or fast boot |
 | Return | Do it, or open the file list |
 | Backspace | Back from a file list, or close |
 | Page Up, Page Down | Move through a long file list |
@@ -118,6 +119,7 @@ F12 opens the menu over the display, and the Enterprise stops until it is closed
 | Reset, clearing the memory | A cold reset |
 | Memory | 64K to 2048K. Return resets the machine with the new size |
 | Speed | 4MHz to 32MHz in 4MHz steps, then "as fast as it goes". This takes effect at once |
+| Fast boot | On or off (Left/Right) : used from the next cold reset |
 | Cartridge | Choose a cartridge, none, or the built-in BASIC. The machine is reset |
 | Disk A:, Disk B: | Choose a disk image, or none |
 | Tape | Choose a tape (`LOAD "TAPE:"` is typed), or none |
