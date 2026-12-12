@@ -29,7 +29,7 @@ make run
 
 This builds it and opens a window, and IS-BASIC is ready in about a second. That is fast boot : after a cold reset the machine runs flat out through EXOS's memory test (`TESTING FF`, `FE` … one 16K segment at a time), a key is pressed for the ENTERPRISE logo, and it goes back to its normal speed once BASIC has started. With fast boot off (`-fastboot off`, or the menu), it starts as a real Enterprise does : about 5 seconds of memory test, then the logo, which waits for a key.
 
-Options go after `ARGS=`, in quotes : `make run ARGS="-disk games.img -speed 8"`. The built program is `source/build/enterprise`, and it runs in `source/runtime`.
+Options go after `ARGS=`, in quotes : `make run ARGS="-disk games.img -speed 8"`. The built program is `build/enterprise` (at the top level), and `make run` runs it in `source/runtime/storage`.
 
 | Option | Does |
 | --- | --- |
@@ -47,10 +47,10 @@ Options go after `ARGS=`, in quotes : `make run ARGS="-disk games.img -speed 8"`
 | `-frames <n>` | Stop after n frames (a 50th of a second each) |
 | `-screenshot <file>` | With `-frames` : save the display as a `.bmp` before stopping |
 
-A file named on the command line is looked for on the PC first (relative to `source/runtime`); if it isn't there, it is looked for in the storage directory, `source/runtime/storage`. For example :
+A file named on the command line is looked for on the PC first (relative to the current directory, or a full path); if it isn't there, it is looked for in the storage directory (the current directory, or the one `-storage` gives ; `source/runtime/storage` with `make run`). For example :
 
 ```
-make run ARGS="-disk storage/disks/games.img"
+make run ARGS="-disk disks/games.img"
 make run ARGS="-com com/jammin.com"
 make run ARGS="-cart none -memory 512"
 make run ARGS="-cart carts/mygame.rom"
@@ -58,6 +58,18 @@ make run ARGS="-headless -speed max -frames 1300 -type 'print 6*7\n' -screenshot
 ```
 
 While `-com`, `-tape` or `-type` wait for the machine to start, it runs as fast as it can, so this only takes a second or two.
+
+### Running it without make
+
+`make emulator` in `source/apps/enterprise` builds it as `build/enterprise` (at the top level) without running it ; `make emulators` at the top builds every application. It can be run from anywhere : its storage (the SD card) is the current directory, or the directory `-storage <dir>` gives. File names can have directories in them (`games/name`), and a full path on the PC is used as it is. `--help` lists the options.
+
+The scripts in `run/` show how. `run/enterprise.sh` runs it in `source/runtime/storage`, passing its options on ; `run/com.sh <program.com>` runs a program from the storage (`run/com.sh "com/Jammin (1985)(Enterprise Computers).com"`).
+
+```
+build/enterprise --help
+cd source/runtime/storage ; ../../../build/enterprise -fast
+build/enterprise -storage source/runtime/storage
+```
 
 **Escape** closes the window. **Ctrl+Escape** is the Enterprise's ESC key.
 
