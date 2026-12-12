@@ -21,7 +21,7 @@ It is a basic emulation of the hardware, not cycle-exact : the Z80 runs a scanli
 
 ### PC based emulator
 
-The emulator is one set of library code. On the board the Enterprise runs on one of the ESP32-P4's cores; on a PC the same code runs in an SDL3 window, with the same menu and debugger. The SD card is the directory `source/runtime/storage`.
+The emulator is one set of library code. On the board the Enterprise runs on one of the ESP32-P4's cores; on a PC the same code runs in an SDL3 window, with the same menu and debugger. The SD card is a directory : the current directory, or `-storage <dir>` (`make run` uses `source/runtime/storage`). `build/enterprise --help` lists the options, and `run/` has scripts that show how to run it.
 
 ## Documents
 
