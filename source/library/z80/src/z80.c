@@ -232,7 +232,10 @@ int Z80Disassemble(uint16_t address,char *buffer,uint8_t (*read)(uint16_t a)) {
             return 1;
         }
     }
-    if (op == 0xCB) _CB(_Byte(),buffer,r8[rd(pos - 1) & 7]);
+    if (op == 0xCB) {                                                               // (The byte is read first : the
+        uint8_t cb = _Byte();                                                       // order arguments are worked out
+        _CB(cb,buffer,r8[cb & 7]);                                                  // in is not fixed.)
+    }
     else if (op == 0xED) _ED(_Byte(),buffer);
     else _Main(op,buffer);
     return (uint16_t)(pos - address);
