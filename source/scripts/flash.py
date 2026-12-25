@@ -17,7 +17,7 @@
 #
 import glob,os,shutil,subprocess,sys,tempfile
 
-REPOSITORY = "esp32-systems/enterprise-plus"
+REPOSITORY = "esp32-systems/elan-enterprise"
 NAME = "enterprise-board"
 
 def Esptool():

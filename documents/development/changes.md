@@ -4,6 +4,8 @@ Newest first.
 
 ## 25th December 2026 : the reference design
 
+- It is called elan-enterprise. It was enterprise-plus.
+
 It now follows `common/reference.md`. No program's picture, memory or sound changed (`../validation.md`).
 
 - **The ROMs are files**, in `/roms/enterprise` on the SD card, and no longer built in or committed (`../roms.md`).

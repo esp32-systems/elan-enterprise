@@ -1,4 +1,4 @@
-# enterprise-plus
+# elan-enterprise
 
 ### Enterprise 128 emulation on the ESP32-P4-PC board
 
