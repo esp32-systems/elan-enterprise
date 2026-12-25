@@ -13,7 +13,7 @@ The owner asked for each system to be brought up to `common/reference.md`.
 - [x] The documents, `NOTICE`, and GitHub's build
 - [x] Ten programs compared, before and after, on the PC
 - [x] Built for the board
-- [ ] Tried on the board, and its speed measured
+- [x] Tried on the board, and its speed measured
 
 ### Put off till later
 
