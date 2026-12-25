@@ -18,9 +18,9 @@
 #       "make run" does that, then runs it in $(ROOTDIR)runtime/storage, so files are read
 #       from and written to there.
 #
-#       An application can set RUNDEPS (made first) and RUNARGS (the runtime's options, such
-#       as -load <file> -run <address>) before including this ; ARGS adds more on the make
-#       command line, e.g. make run ARGS=-debug.
+#       An application can set RUNDEPS (made first, by emulator and run) and RUNARGS (the
+#       runtime's options, such as -load <file> -run <address>) before including this ; ARGS
+#       adds more on the make command line, e.g. make run ARGS=-debug.
 #
 EMULATOR_BUILD = $(CURDIR)/build/emulator
 #
@@ -36,7 +36,7 @@ CMAKEGENERATOR =
 EXESUFFIX =
 endif
 
-emulator:
+emulator: $(RUNDEPS)
 	cmake $(CMAKEGENERATOR) -S $(call CMAKEPATH,$(ROOTDIR)runtime) -B $(call CMAKEPATH,$(EMULATOR_BUILD)) -DROOTDIR=$(call CMAKEPATH,$(ROOTDIR)) -DAPPDIR=$(call CMAKEPATH,$(CURDIR)) -DBACKSLASH=$(BACKSLASH) -DCPU_DEBUGGER=$(if $(filter 1,$(CPU_DEBUGGER)),ON,OFF)
 	$(MAKE) -C $(EMULATOR_BUILD) -j10
 	mkdir -p $(ROOTDIR)../build
@@ -44,6 +44,19 @@ emulator:
 
 run: $(RUNDEPS) emulator
 	mkdir -p $(ROOTDIR)runtime/storage
-	cd $(ROOTDIR)runtime/storage ; $(EMULATOR_BUILD)/runtime $(RUNARGS) $(ARGS)
+	cd $(ROOTDIR)runtime/storage ; $(abspath $(ROOTDIR)../build)/$(APPNAME)$(EXESUFFIX) $(RUNARGS) $(ARGS)
 
-.PHONY: emulator run
+#
+#       The Windows version, built on Linux (see windows.cmake), as build/windows/<name>.exe
+#
+WINDOWS_BUILD = $(CURDIR)/build/windows
+WINDOWS_OUT = $(ROOTDIR)../build/windows
+
+windows: $(RUNDEPS)
+	cmake -S $(ROOTDIR)runtime -B $(WINDOWS_BUILD) -DCMAKE_TOOLCHAIN_FILE=$(BUILDENVDIR)windows.cmake -DROOTDIR=$(ROOTDIR) -DAPPDIR=$(CURDIR) -DBACKSLASH=1 -DCPU_DEBUGGER=$(if $(filter 1,$(CPU_DEBUGGER)),ON,OFF)
+	$(MAKE) -C $(WINDOWS_BUILD) -j10
+	mkdir -p $(WINDOWS_OUT)
+	cp $(WINDOWS_BUILD)/runtime.exe $(WINDOWS_OUT)/$(APPNAME).exe
+	cp $(ROOTDIR)../build/SDL3-*/x86_64-w64-mingw32/bin/SDL3.dll $(WINDOWS_OUT)
+
+.PHONY: emulator run windows

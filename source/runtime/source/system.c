@@ -10,6 +10,9 @@
 // *******************************************************************************************
 
 #include <runtime.h>
+#ifdef CPU_DEBUGGER
+#include "z80_debugger.h"
+#endif
 
 static SDL_Window *mainWindow = NULL;
 static SDL_Surface *mainSurface = NULL;
@@ -35,9 +38,12 @@ void SYSOpen(bool muteSound,bool isHeadless) {
     headless = isHeadless;
     soundMuted = muteSound || headless;
     if (headless) {
-        if (!SDL_Init(0)) {                                                         // Only SDL's clock is used.
+        SDL_SetHint(SDL_HINT_AUDIO_DRIVER,"dummy");                                 // The sound is made, but not heard.
+        SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS,"1");                               // Ctrl-C and kill still stop it.
+        if (!SDL_Init(SDL_INIT_AUDIO)) {
             exit(printf( "SDL could not initialize! SDL_Error: %s\n", SDL_GetError()));
         }
+        SOUNDOpen();SOUNDPlay();
         startTime = COMClock();
         return;
     }
@@ -45,7 +51,7 @@ void SYSOpen(bool muteSound,bool isHeadless) {
     if (!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_GAMEPAD))    {              // Try to initialise SDL Video and Audio
         exit(printf( "SDL could not initialize! SDL_Error: %s\n", SDL_GetError()));
     }
-    mainWindow = SDL_CreateWindow("Enterprise 128",                             // Try to create a window,
+    mainWindow = SDL_CreateWindow("Enterprise 128",                              // Try to create a window,
                             DSP_WIDTH,DSP_HEIGHT,SDL_WINDOW_RESIZABLE);             // the size of the display.
     if (mainWindow == NULL) {
         exit(printf( "Window could not be created! SDL_Error: %s\n", SDL_GetError() ));
@@ -77,10 +83,6 @@ int SYSPollUpdate(void) {
     }
     SDL_Event event;
     while (SDL_PollEvent(&event)) {                                                 // While events in event queue.
-        if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE) {      // Exit if ESC/Ctrl+ESC pressed tbc,
-            int ctrl = ((SDL_GetModState() & SDL_KMOD_LCTRL) != 0);                 // If control pressed
-            if (ctrl == 0) isRunning = 0;                                           // Exit
-        }
         if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {   // Handle other keys, which may go up or down.
             KBDProcessEvent(event.key.scancode,SDL_GetModState(),event.type == SDL_EVENT_KEY_DOWN);
         }

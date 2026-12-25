@@ -1,0 +1,18 @@
+# Changes
+
+Newest first.
+
+## 25th December 2026 : the reference design
+
+It now follows `common/reference.md`. No program's picture, memory or sound changed (`../validation.md`).
+
+- **The ROMs are files**, in `/roms/enterprise` on the SD card, and no longer built in or committed (`../roms.md`).
+- **Layout** : `source/enterprise` is the application, `source/components` the library, and `disks/` has media.
+- **The shared parts** (common, display, USB, HID, keyboard, sound, storage, ROMs, network, the build and the runtime) are the X16's.
+- **The Z80** and its debugger are the Aquarius+'s, which reads its code through pointers.
+- **Keys** : Print Screen is the menu (F12 still is too), and Scroll Lock the debugger, which was F10. Ctrl-F12 is turbo, and Ctrl-Escape resets. Escape is the Enterprise's ESC, and no longer closes the window.
+- **The menu** is the same as the other systems'. The memory, speed and fast boot are kept in `enterprise.cfg`.
+- **Options** : `-load`, `-dump`, `-wav` and `-control` are new. `-screenshot` is a PPM file, not a BMP, and doesn't need `-frames`.
+- **`control.py`** is new.
+- **Speed** : a frame that is late is run but not drawn.
+- **Put right** : changing the memory's size took the cartridge out, so `-memory 512` started in the word processor.

@@ -4,7 +4,7 @@ The aim is a basic emulation that runs the Enterprise's software, not cycle accu
 
 ## The machine
 
-- **ROMs** : EXOS 2.1, EXDOS 1.3 and IS-BASIC 2.1 are built in. Other EXOS versions and other extension ROMs (the printer and other ROMs in `documents/ep128`) are not used.
+- **ROMs** : EXOS 2.1, EXDOS 1.3 and IS-BASIC 2.1 (`roms.md`). Other EXOS versions and extension ROMs can't be used, apart from a cartridge.
 - **Memory** : 64K to 2048K of RAM, at the top segments ($FF downwards). Segments that don't exist read $FF. ROM can't be written.
 - **Wait states** : none. A real Enterprise slows the Z80 when it uses video RAM, and on every M1 cycle (depending on port $BF); here the Z80 always runs at full speed, so the machine is a little faster than a real one.
 - **Port $BF** (the system configuration) is ignored.

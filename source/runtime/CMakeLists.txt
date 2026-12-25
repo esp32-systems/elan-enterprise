@@ -15,7 +15,7 @@
 #       and its sources below.
 #
 cmake_minimum_required(VERSION 3.13)
-project(runtime)
+project(runtime C)
 
 if (NOT CMAKE_BUILD_TYPE)                                                           # Optimised, unless asked otherwise
     set(CMAKE_BUILD_TYPE Release)                                                   # (-DCMAKE_BUILD_TYPE=Debug).
@@ -49,9 +49,9 @@ add_compile_options(-Wall -Wno-unused-variable -Wno-unused-function -Werror -Wno
 #       Include directories : the runtime's, and each part's.
 #
 include_directories(include)
-set(LIBDIR ${ROOTDIR}/library)
+set(LIBDIR ${ROOTDIR}/components)
 include_directories(${LIBDIR}/include)
-foreach(part common display usb keyboard hid sound storage z80 nick dave enterprise)
+foreach(part common display usb hid keyboard sound storage roms z80 nick dave enterprise network control)
     include_directories(${LIBDIR}/${part}/include)
 endforeach()
 
@@ -63,6 +63,14 @@ file(GLOB_RECURSE RUNTIME_SOURCES "source/*.c")
 file(GLOB APP_TOP_SOURCES "${APPDIR}/*.[csS]")
 file(GLOB_RECURSE APP_SOURCES "${APPDIR}/app/*.[csS]")
 include_directories(${APPDIR}/include)
+#
+#       An application that needs more than its own directory (as its CMakeLists.txt does on
+#       the board) has a runtime.cmake, which adds them to APP_SOURCES and include_directories.
+#       LIBDIR is the library.
+#
+if (EXISTS ${APPDIR}/runtime.cmake)
+    include(${APPDIR}/runtime.cmake)
+endif()
 #
 #       --help : the runtime's options, then the application's, from help.txt in its directory
 #       (if it has one), made into apphelp.h. Changing help.txt runs CMake again.
@@ -82,17 +90,19 @@ include_directories(${CMAKE_BINARY_DIR}/generated)
 include_directories(${LIBDIR}/z80/debugger)
 
 file(GLOB_RECURSE SHARED_LIB
+    "${LIBDIR}/common/src/font.c"
     "${LIBDIR}/keyboard/src/*.c"
     "${LIBDIR}/hid/src/*.c"
+    "${LIBDIR}/roms/src/*.c"
     "${LIBDIR}/z80/src/*.c"
     "${LIBDIR}/nick/src/*.c"
     "${LIBDIR}/dave/src/*.c"
-    "${LIBDIR}/enterprise/src/*.c")
+    "${LIBDIR}/enterprise/src/*.c"
+    "${LIBDIR}/network/src/network.c"
+    "${LIBDIR}/control/src/*.c")
 if (CPU_DEBUGGER)
     file(GLOB debugger_sources "${LIBDIR}/z80/debugger/*.c")
     list(APPEND SHARED_LIB ${debugger_sources})
-else()
-    list(APPEND SHARED_LIB "${LIBDIR}/z80/debugger/debugger_font.c")
 endif()
 list(APPEND SHARED_LIB
     ${LIBDIR}/display/src/draw.c
@@ -102,12 +112,31 @@ list(APPEND SHARED_LIB
 
 #
 #       The library parts are a static library, as they are on the board : an application
-#       gets only the parts it uses .
+#       gets only the parts it uses (the tests have no machine).
 #
 add_library(shared STATIC ${SHARED_LIB})
+#
+#       commit.h (BUILD_COMMIT, the git commit), written at every build : see commit.cmake.
+#
+set(COMMIT_HEADER ${CMAKE_BINARY_DIR}/generated/commit.h)
+set(COMMIT_COMMAND ${CMAKE_COMMAND} -DSOURCE=${ROOTDIR}/.. -DOUTPUT=${COMMIT_HEADER}
+                   -P ${ROOTDIR}/environment/commit.cmake)
+execute_process(COMMAND ${COMMIT_COMMAND})
+add_custom_target(build_commit ALL COMMAND ${COMMIT_COMMAND} BYPRODUCTS ${COMMIT_HEADER})
+add_dependencies(shared build_commit)
 target_link_libraries(shared PRIVATE SDL3::SDL3)
 add_executable(runtime ${APP_TOP_SOURCES} ${APP_SOURCES} ${RUNTIME_SOURCES})
 target_link_libraries(runtime PRIVATE shared SDL3::SDL3 m)
+#
+#       http:// and https:// need libcurl. Without it the rest still works.
+#
+find_package(CURL)
+if (CURL_FOUND)
+    target_compile_definitions(runtime PRIVATE HAVE_CURL)
+    target_link_libraries(runtime PRIVATE CURL::libcurl)
+else()
+    message(STATUS "libcurl isn't here, so http:// and https:// won't work")
+endif()
 if (WIN32)
     target_link_libraries(runtime PRIVATE ws2_32)                                   # -control's TCP port
 endif()

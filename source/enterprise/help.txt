@@ -1,0 +1,23 @@
+  -load <file>     a program, cartridge, disk or tape, by its extension
+  -cart <file>     a cartridge (a 16K to 64K ROM) ; -cart none for none (the word
+                   processor), -cart basic for BASIC 2.1 (the default)
+  -disk <image>    the disk in drive A: (-diska also works)
+  -diskb, -diskc, -diskd <image>   the disks in drives B:, C: and D:
+  -com <file>      run a program (.com)
+  -tape <file>     put a tape (.tap or .wav) in, and type LOAD "TAPE:"
+  -memory <K>      64, 128 (the default), 256, 512, 1024 or 2048
+  -speed <MHz>     4 (the default), 8, 12 ... 32, ; 0, or max, is flat out
+  -type <text>     type this once BASIC has started ; \n is ENTER
+  -fastboot <on|off>   fast boot : on (the default) or off
+  -frames <n>      run for n frames (a 50th of a second each), then close
+  -screenshot <file>   save the display, as a PPM file on the PC, when it closes
+  -dump <file>     save memory as the Z80 sees it, 64K, when it closes
+  -wav <file>      record the sound, instead of playing it
+
+Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape reset.
+
+Its ROMs go in roms/enterprise on the storage : see documents/roms.md.
+Files are on the storage, or the PC (a name that is a file in the current directory, or a
+full path).
+
+Example : enterprise -disk disks/games.img -speed 8

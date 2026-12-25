@@ -44,6 +44,15 @@ __pycache__/
 .DS_Store
 Thumbs.db
 #
-#       The runtime's storage (the PC's SD card) : software to run, not part of the source.
+#       The PC version's SD card.
 #
 source/runtime/storage/
+#
+#       The ROMs, and others' documents, are not free to publish (documents/roms.md, sources.md).
+#
+documents/ep128/
+documents/reference/
+#
+#       Media for testing.
+#
+disks/
