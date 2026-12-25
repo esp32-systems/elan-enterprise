@@ -17,4 +17,4 @@ The owner asked for each system to be brought up to `common/reference.md`.
 
 ### Put off till later
 
-- **What should be done about the ROMs in the history ?** It is on Codeberg already. A new repository, starting from this commit, would be the simplest. Nothing has been rewritten or pushed.
+- **The ROMs and others' documents** came out of the whole history on 25th December 2026. Nothing else is put off.

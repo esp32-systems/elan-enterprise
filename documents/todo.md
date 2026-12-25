@@ -17,4 +17,3 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 ## For the owner
 
 - Listen to the sound, and play some games by hand.
-- **The ROMs and others' documents are still in older commits**, which are on Codeberg. See `development/sources.md`.

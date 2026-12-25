@@ -40,4 +40,4 @@ From the TOSEC Enterprise 64 & 128 collection : the games compilation disks (EP-
 ## The licence, and what may be published
 
 - **MIT** (`LICENSE`), with the parts by others in `NOTICE`. No code is from ep128emu, MAME or any other emulator.
-- **Fifteen ROM images, two web pages and the EXOS manual were committed until 25th December 2026** (`documents/ep128`, `dave.html`, `nick.html`, `EXOS20_Technical_Information.pdf`). They are still in older commits, and those are on Codeberg. Taking them out means rewriting the history, or a new repository, and is for the owner to decide.
+- **Fifteen ROM images, two web pages and the EXOS manual were committed until 25th December 2026** (`documents/ep128`, `dave.html`, `nick.html`, `EXOS20_Technical_Information.pdf`). They came out of the whole history on 25th December 2026.
