@@ -22,6 +22,7 @@
 //      Sectors written are written to the image file at once.
 //
 
+#include "storage_module.h"
 #include "enterprise_local.h"
 
 #define DRIVES          (4)
@@ -141,6 +142,7 @@ static DRIVE *_Drive(void) {
 }
 
 static void _MotorOn(void) {
+    STGLoading();
     motorOffAt = z80.totalCycles + 4000000 * 2;                                     // (About 2 seconds.)
 }
 

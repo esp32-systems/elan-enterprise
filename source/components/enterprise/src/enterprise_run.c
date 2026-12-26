@@ -17,6 +17,7 @@
 //      (control.py) nothing runs, but for the frames RUN asked for.
 //
 
+#include "storage_module.h"
 #include "enterprise_local.h"
 #include "commit.h"                                                                 // BUILD_COMMIT (made by the build)
 #include "sound_module.h"
@@ -71,6 +72,7 @@ bool EPUpdate(void) {
     if (drawNext) { drawNext = false;draw = true; }
     if (draw) { lastDrawn = now;framesDrawn++; }
     EPRunFrame(draw);
+    if (EPTapeMotorOn()) STGLoading();                                              // Flash the LED
     next += EPFrameMicroseconds();
     if (framesLeft != 0) framesLeft--;
     return true;
