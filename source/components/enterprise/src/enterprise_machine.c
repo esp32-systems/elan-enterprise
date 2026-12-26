@@ -305,8 +305,8 @@ void EPReset(bool cold) {
     keyboardRow = 0;portB5 = 0;
     epInterruptsStarted = false;
     DaveReset();
-    NickReset();
-    EPDiskReset();
+    if (cold) NickReset();                                                          // The button leaves Nick going : EXOS changes
+    EPDiskReset();                                                                  // its table's address, but doesn't start it.
     Z80Reset();
     cyclesOver = 0;
     EPStartupCancel();

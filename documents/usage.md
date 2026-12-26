@@ -123,7 +123,7 @@ Print Screen opens it over the display, and the Enterprise stops until it is clo
 
 | Item | |
 | --- | --- |
-| Reset | What the Enterprise's reset button does. The memory is kept, and EXOS takes about a minute to come back (`todo.md`) |
+| Reset | What the Enterprise's reset button does. The memory is kept, and it is back at BASIC at once |
 | Reset, clearing the memory | As if it had been turned off and on |
 | Cartridge | Choose one, none, or BASIC 2.1. The machine is reset |
 | Disk A:, Disk B: | Choose a disk image, or none |

@@ -4,6 +4,7 @@ Newest first.
 
 ## 26th December 2026 : version 1.1
 
+- **Reset works.** It took about a minute, with nothing on the screen and no keyboard. The video chip was cleared too, which the button doesn't do : EXOS changes the address of its line table, and waits for it to get to the end of the one it has.
 - **Tapes load.** They never had : EXOS times a tape with the sound chip's interrupts, which came at the wrong times. The other kind of `.tap` file can be read too, and games that load more files find them on the tape.
 - **The board's green LED flashes while something loads.**
 - **The menu doesn't flash** as the selection moves : only the rows that changed are drawn.
