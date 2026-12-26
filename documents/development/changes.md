@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 26th December 2026 : since version 1.0
+## 26th December 2026 : version 1.1
 
 - **Tapes load.** They never had : EXOS times a tape with the sound chip's interrupts, which came at the wrong times. The other kind of `.tap` file can be read too, and games that load more files find them on the tape.
 - **The board's green LED flashes while something loads.**
