@@ -104,7 +104,9 @@ A `.com` file is put on a 720K disk made in memory, together with the other file
 
 ### Tapes
 
-`.tap` files are ep128emu's tape files. `.wav` files are recordings (8- or 16-bit PCM). The tape plays while the Enterprise's tape motor is on, and the machine runs as fast as it can meanwhile. Choosing a tape types `LOAD "TAPE:"`.
+`.tap` files are either kind : ep128emu's own, which are sound, or those that start with `ENTERPRISE 128K TAPE FILE` a little way in, which are the bytes. `.wav` files are recordings (8- or 16-bit PCM). The tape plays while the Enterprise's tape motor is on, and the machine runs as fast as it can meanwhile. Choosing a tape types `LOAD "TAPE:"`.
+
+Many games load more files, without saying from where, so while a tape is in and drive A is empty, the tape is the default device. Take the disk out of drive A for those.
 
 ## Keys
 

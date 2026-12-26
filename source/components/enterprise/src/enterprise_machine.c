@@ -46,6 +46,7 @@ static uint8_t keyboardRow,portB5;
 static int speedMHz = EP_DEFAULT_MHZ;
 static bool turbo = false;
 static int cyclesOver = 0;
+static int daveDone = 0;                                                            // How much of the line Dave has run, in microseconds
 static uint32_t frameMicroseconds;
 uint64_t epTimeCPU,epTimeVideo,epTimeOther;
 uint64_t epTStates = 0;
@@ -95,6 +96,21 @@ static void _UpdateIRQ(void) {
     Z80SetIRQ(DaveIRQ());
 }
 
+//
+//      Dave is run a line at a time. But EXOS times the tape with interrupts from a tone channel, much
+//      closer together than that, so while a motor is on Dave is kept up to date all the time.
+//
+static inline bool _IsTapeTiming(void) { return (portB5 & 0xC0) != 0; }
+
+static int _InLine(void) {                                                          // Microseconds into this line
+    const int us = (cyclesOver + z80.elapsed) / ((speedMHz == 0) ? EP_DEFAULT_MHZ : speedMHz);
+    return us < LINE_US ? us : LINE_US;
+}
+
+static void _CatchUp(int us) {
+    if (us > daveDone) { DaveRun(us - daveDone);daveDone = us; }
+}
+
 static uint8_t _In(uint16_t port) {
     uint8_t p = port & 0xFF;
     if (p >= 0x10 && p <= 0x1F) return EPDiskRead(p);
@@ -102,12 +118,13 @@ static uint8_t _In(uint16_t port) {
         case 0xB0: case 0xB1: case 0xB2: case 0xB3:
             return pageSegment[p & 3];
         case 0xB4:
+            if (_IsTapeTiming()) _CatchUp(_InLine());
             return DaveReadInterrupts();
         case 0xB5:                                                                  // The keyboard row selected
             return keyboardRow < 10 ? EPKeyboardRow(keyboardRow) : 0xFF;
         case 0xB6: {                                                                // Joysticks (bit 0), tape (bits 6, 7)
             uint8_t n = 0x0F & (0xF8 | EPJoystickBits(keyboardRow));
-            if (!EPTapeInput()) n |= 0xC0;
+            if (!EPTapeInput(_InLine())) n |= 0xC0;
             return n;
         }
     }
@@ -118,6 +135,7 @@ static void _Out(uint16_t port,uint8_t data) {
     uint8_t p = port & 0xFF;
     if (p >= 0x10 && p <= 0x1F) { EPDiskWrite(p,data);return; }
     if (p >= 0x80 && p <= 0x8F) { NickWrite(p,data);return; }
+    if (_IsTapeTiming() && ((p >= 0xA0 && p <= 0xAF) || p == 0xB4)) { _CatchUp(_InLine());z80.stop = true; }   // (Its next interrupt may be sooner.)
     if (p >= 0xA0 && p <= 0xAF) { DaveWrite(p,data);return; }
     switch (p) {
         case 0xB0: case 0xB1: case 0xB2: case 0xB3:
@@ -130,6 +148,7 @@ static void _Out(uint16_t port,uint8_t data) {
             break;
         case 0xB5:                                                                  // Keyboard row, tape motors (6, 7)
             keyboardRow = data & 0x0F;
+            if ((portB5 ^ data) & 0xC0) z80.stop = true;                            // (It may be timed differently now.)
             portB5 = data;
             break;
     }
@@ -341,14 +360,20 @@ static bool _Scanline(void) {
     int mhz = (speedMHz == 0) ? EP_DEFAULT_MHZ : speedMHz;                          // (Flat out : at 4MHz, as fast as can be.)
     int cycles = mhz * LINE_US;
     while (cyclesOver < cycles) {
-        int done = Z80Execute(cycles - cyclesOver);
+        int limit = cycles;
+        if (_IsTapeTiming()) limit = (daveDone + DaveNextTimer()) * mhz;            // To the timer's next interrupt
+        if (limit > cycles) limit = cycles;
+        if (limit <= cyclesOver) limit = cyclesOver + 1;
+        z80.elapsed = 0;
+        int done = Z80Execute(limit - cyclesOver);
         if (done == 0) break;                                                       // (The debugger : closing.)
-        cyclesOver += done;epTStates += done;
+        cyclesOver += done;epTStates += done;z80.elapsed = 0;
+        if (_IsTapeTiming()) { _CatchUp(_InLine());_UpdateIRQ(); }
     }
     cyclesOver -= cycles;
     if (cyclesOver < 0) cyclesOver = 0;
     uint64_t t1 = COMClockMicroseconds();
-    DaveRun(LINE_US);
+    _CatchUp(LINE_US);daveDone = 0;
     EPTapeRun(LINE_US,(portB5 & 0xC0) != 0);
     uint64_t t2 = COMClockMicroseconds();
     bool frameEnd = NickScanline();

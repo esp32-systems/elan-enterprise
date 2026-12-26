@@ -48,7 +48,7 @@ bool EPDiskInsertImage(int drive,const char *name,uint8_t *image,uint32_t size,b
 //      Tape (enterprise_tape.c)
 //
 void EPTapeRun(int microseconds,bool motor);                                        // Plays while the motor is on
-bool EPTapeInput(void);                                                             // The level read
+bool EPTapeInput(int microseconds);                                                             // The level read
 bool EPTapeMotorOn(void);                                                           // Playing
 
 //

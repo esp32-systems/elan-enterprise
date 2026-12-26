@@ -73,6 +73,7 @@ static bool timerLatch,secondLatch,int1Latch,int2Latch;
 static bool timerEnable,secondEnable,int1Enable,int2Enable;
 static bool int1Low,int2Low;                                                        // The inputs (active low)
 static int extraLeft,extraRight;
+static int remainder = 0;                                                           // Microseconds, not yet a tick
 static bool changed = true;                                                          // Registers written since the last run
 
 static int16_t buffer[BUFFER_FRAMES * 2];                                           // Samples, stereo
@@ -169,6 +170,16 @@ uint8_t DaveReadInterrupts(void) {
 
 bool DaveIRQ(void) {
     return timerLatch || secondLatch || int1Latch || int2Latch;
+}
+
+/**
+ * @return     How long until the timer's divider next changes, which may be an interrupt, in microseconds.
+ */
+int DaveNextTimer(void) {
+    const int source = (regs[7] >> 5) & 3;
+    int ticks = TICKS_PER_MS - msCounter;                                           // (50Hz changes with one of these.)
+    if (source >= 2 && !(regs[7] & (1 << (source - 2))) && tone[source - 2].counter < ticks) ticks = tone[source - 2].counter + 1;
+    return ticks * 4 - remainder;
 }
 
 /**
@@ -402,7 +413,6 @@ static void _SkipNoise(int n) {
  * @param[in]  microseconds  The time (in the machine's time)
  */
 void DaveRun(int microseconds) {
-    static int remainder = 0;
     remainder += microseconds;
     int ticks = remainder / 4;
     remainder -= ticks * 4;

@@ -42,7 +42,7 @@ The aim is a basic emulation that runs the Enterprise's software, not cycle accu
 
 - Loading only. Nothing is recorded when the Enterprise saves to tape.
 - The tape's position advances while the remote (motor) bit is on, in the emulated time. While the motor is on, the machine runs as fast as it can.
-- No `.tap` files were in the software collection used for testing, so tape loading is less tested than the rest.
+- While a tape is in and drive A is empty, EXOS's default device is kept at `TAPE`. A real Enterprise with a disk system would look on the disk.
 
 ## Starting and typing
 

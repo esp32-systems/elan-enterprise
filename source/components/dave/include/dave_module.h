@@ -25,6 +25,7 @@ void DaveReset(void);
 void DaveWrite(uint8_t reg,uint8_t data);                                           // $A0-$AF, $B4
 uint8_t DaveReadInterrupts(void);                                                   // $B4 read
 void DaveRun(int microseconds);                                                     // Timers, interrupts and sound
+int DaveNextTimer(void);                                                            // Microseconds to the timer's next change
 bool DaveIRQ(void);                                                                 // A latch set and enabled
 void DaveSetInt1(bool low);                                                         // Nick's VINT (falling edge)
 void DaveSetInt2(bool low);                                                         // The other external input
