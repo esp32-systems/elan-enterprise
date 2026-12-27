@@ -162,34 +162,25 @@ Scroll Lock stops the Z80 and shows the debugger : the registers (with the alter
 
 | Key | |
 | --- | --- |
-| F5, Scroll Lock | Run (until Scroll Lock or a breakpoint) |
+| F5, Escape, Scroll Lock | Run (until Scroll Lock or a breakpoint) |
 | F7 | Step one instruction |
 | F8 | Step over (CALL, RST, DJNZ and the repeating block instructions) |
 | F9 | Set a breakpoint at the code address |
 | F2 | Code address back to PC |
 | F1 | Reset |
 | 0–9, A–F | Type a code address; with SHIFT or CTRL, the memory address |
+| Up, Down | The memory, a screenful back or on |
 | TAB (held) | Show the Enterprise's display |
 
 `-debug` starts the PC version in the debugger.
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator, on the board over its USB-C cable or on the PC (`-r`, with the emulator started with `-control`). Run it alone for all the commands.
-
-| Command | |
-| --- | --- |
-| `ls`, `get`, `put`, `rm`, `mv`, `mkdir` | Files on the SD card |
-| `roms` | Put the ROMs on the SD card |
-| `cart`, `disk` (`diskb` ...), `tape`, `com`, `in` | Put files in, or run one, and show what is in |
-| `type <text>`, `key <keys>`, `joy <player> <buttons>` | Type, press keys, or hold a joystick |
-| `menu`, `shot [file]` | What the menu shows ; save the display, as a PNG file |
-| `reset`, `pause`, `resume`, `run <frames>`, `speed [MHz]` | |
-| `regs`, `peek`, `poke`, `pages` | The Z80's registers, memory, and which segments it sees |
-| `bench`, `cores` | How fast it goes, and what each core is doing |
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
-python3 source/scripts/control.py put games.img disks/
-python3 source/scripts/control.py disk /disks/games.img
-python3 source/scripts/control.py type 'print 6*7\n'
+control.py put games.img disks/      copy a disk to the SD card
+control.py disk a /disks/games.img   and put it in drive A
+control.py type 'print 6*7\n'        type
+control.py shot                      save the display, as shot.png
 ```

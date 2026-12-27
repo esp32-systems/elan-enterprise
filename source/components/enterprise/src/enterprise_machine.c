@@ -187,8 +187,8 @@ int Z80Execute(int cycles) { return Z80ExecuteInstructions(cycles); }
 //      The debugger's lines : the segments in pages 0-3, and Nick's line parameter table.
 //
 static void _DebugInfo(int line,char *buffer) {
-    if (line == 0) sprintf(buffer,"PG %02X%02X%02X%02X",pageSegment[0],pageSegment[1],pageSegment[2],pageSegment[3]);
-    if (line == 1) sprintf(buffer,"LP %04X",NickGetLPT());
+    if (line == 0) sprintf(buffer,"PG\t%02X %02X %02X %02X",pageSegment[0],pageSegment[1],pageSegment[2],pageSegment[3]);
+    if (line == 1) sprintf(buffer,"LP\t%04X",NickGetLPT());
 }
 
 static void _DebugReset(void) {
@@ -391,6 +391,9 @@ static bool _Scanline(void) {
  * @param[in]  draw  false : run it, but don't draw it
  */
 void EPRunFrame(bool draw) {
+    #ifdef CPU_DEBUGGER
+    DBGNewFrame();
+    #endif
     #ifdef CPU_DEBUGGER
     if (DBGIsShowing()) draw = false;                                               // Not over the debugger.
     #endif
