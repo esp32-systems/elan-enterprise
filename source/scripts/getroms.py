@@ -13,7 +13,7 @@
 #
 #       They can't be downloaded from anywhere that is known to be allowed to give them away, so this looks
 #       through what you have, and in zip files, for the right ones, by their SHA-256. They are put in
-#       build/roms/elan-enterprise with their right names, where the PC's emulator looks as well as in /roms/elan-enterprise
+#       build/roms/elan-enterprise with their right names, where the PC's emulator looks as well as in /elan-enterprise/system
 #       on its storage. "control.py roms" sends them from there to the SD card. See documents/roms.md.
 #
 import hashlib,os,sys,zipfile

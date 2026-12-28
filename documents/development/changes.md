@@ -4,7 +4,7 @@ Newest first.
 
 ## Not released yet
 
-- **Its directories on the SD card have the same name as the project** : `/enterprise` is now `/elan-enterprise`, and `/roms/enterprise` is `/roms/elan-enterprise`. Rename yours, or it won't find your files.
+- **On the SD card, everything is in `/elan-enterprise`** : the ROMs in `/elan-enterprise/system`, which were in `/roms`. It was `/enterprise` for the rest. Move yours, or it won't find them.
 
 ## 28th December 2026 : version 1.2
 
