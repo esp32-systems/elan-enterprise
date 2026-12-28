@@ -13,12 +13,12 @@
 #
 #       They can't be downloaded from anywhere that is known to be allowed to give them away, so this looks
 #       through what you have, and in zip files, for the right ones, by their SHA-256. They are put in
-#       build/roms/enterprise with their right names, where the PC's emulator looks as well as in /roms/enterprise
+#       build/roms/elan-enterprise with their right names, where the PC's emulator looks as well as in /roms/elan-enterprise
 #       on its storage. "control.py roms" sends them from there to the SD card. See documents/roms.md.
 #
 import hashlib,os,sys,zipfile
 
-TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/enterprise")
+TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/elan-enterprise")
 ROMS = {                                                                        # Bytes, and SHA-256
     "exos21.rom":(32768,"ff370bb0bb0ae85f87861d837d82071d64257b129731c5e549ef5da8ade4356b"),
     "exdos13.rom":(32768,"01d4fe14304d175e7cef9e324ae2e9a6cdcfa498b845b926debd529e362c8056"),

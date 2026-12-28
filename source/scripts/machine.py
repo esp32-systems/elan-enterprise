@@ -19,7 +19,7 @@ from control import *
 
 NAME = "the Enterprise"
 GREETING = "ENTERPRISECONTROL"
-ROMS = "enterprise"
+ROMS = "elan-enterprise"
 HAS = "try sound regs load type joy menu"
 FRAME_RATE = 50
 PARTS = [("Z80","the Z80"),("Nick","making the picture"),("Dave","the sound, timers and tape")]

@@ -4,11 +4,11 @@ The Enterprise needs three. None is in the repository, or built in.
 
 ## Where they go
 
-**`/roms/enterprise/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there. There is nothing to build or join.
+**`/roms/elan-enterprise/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there. There is nothing to build or join.
 
 - If any is missing, or is the wrong size, the display lists it. It starts by itself when they are all there.
 - Or send them from the PC to a board that is running, even one that is waiting for them : `python3 source/scripts/control.py roms`.
-- **On the PC** the "SD card" is the `-storage` directory, so it is `roms/enterprise/` in that. If they aren't there, `build/roms/enterprise/`, beside the program, is looked in. That is where `getroms.py` puts them.
+- **On the PC** the "SD card" is the `-storage` directory, so it is `roms/elan-enterprise/` in that. If they aren't there, `build/roms/elan-enterprise/`, beside the program, is looked in. That is where `getroms.py` puts them.
 
 ## What is needed
 
@@ -23,7 +23,7 @@ The Enterprise needs three. None is in the repository, or built in.
 - **From your own Enterprise** : EXOS is in the machine, EXDOS on the disk card, and BASIC in its cartridge.
 - No place was found that is known to be allowed to give them away.
 
-If you have them under other names, or in a zip file, this finds them by their SHA-256, and puts them in `build/roms/enterprise` with the right ones :
+If you have them under other names, or in a zip file, this finds them by their SHA-256, and puts them in `build/roms/elan-enterprise` with the right ones :
 
 ```
 python3 source/scripts/getroms.py <directory or .zip>

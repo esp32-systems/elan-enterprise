@@ -42,7 +42,7 @@
 #include "z80_debugger.h"
 #endif
 
-static ROMFILE romFiles[] = {                                                       // In /roms/enterprise
+static ROMFILE romFiles[] = {                                                       // In /roms/elan-enterprise
     { "exos21.rom",EP_EXOS_SIZE,NULL },
     { "exdos13.rom",EP_EXDOS_SIZE,NULL },
     { "basic21.rom",EP_BASIC_SIZE,NULL },
@@ -213,7 +213,7 @@ static void _WavClose(void) {
  */
 static bool _LoadROMs(void) {
     CTLSetWaiting(true);
-    if (!ROMLoad("enterprise",romFiles,CTLUpdate)) return false;
+    if (!ROMLoad("elan-enterprise",romFiles,CTLUpdate)) return false;
     CTLSetWaiting(false);
     return true;
 }

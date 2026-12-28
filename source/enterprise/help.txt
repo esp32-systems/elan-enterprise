@@ -16,7 +16,7 @@
 
 Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape reset.
 
-Its ROMs go in roms/enterprise on the storage : see documents/roms.md.
+Its ROMs go in roms/elan-enterprise on the storage : see documents/roms.md.
 Files are on the storage, or the PC (a name that is a file in the current directory, or a
 full path).
 

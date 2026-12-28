@@ -133,7 +133,7 @@ Print Screen opens it over the display, and the Enterprise stops until it is clo
 | Speed | 4MHz to 32MHz in 4MHz steps, then Turbo |
 | Fast boot | Used from the next reset that clears the memory |
 
-The memory, speed and fast boot are kept, in `enterprise.cfg` (on the SD card, in `/enterprise`). The files listed are those on the SD card, or on the PC the storage directory.
+The memory, speed and fast boot are kept, in `enterprise.cfg` (on the SD card, in `/elan-enterprise`). The files listed are those on the SD card, or on the PC the storage directory.
 
 ## The keyboard and joysticks
 

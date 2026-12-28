@@ -24,7 +24,7 @@ Numbers are in hex (`$` or `0x` may go before them, `#` for decimal), but counts
 | `rm <file> ...` | delete files, or empty directories |
 | `mv <old> <new>` | rename a file |
 | `mkdir <dir>` | make a directory |
-| `roms [local dir]` | put the ROMs in /roms/enterprise (from build/roms/enterprise) |
+| `roms [local dir]` | put the ROMs in /roms/elan-enterprise (from build/roms/elan-enterprise) |
 
 ## Disks, tapes and cartridges
 

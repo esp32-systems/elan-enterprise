@@ -2,6 +2,10 @@
 
 Newest first.
 
+## Not released yet
+
+- **Its directories on the SD card have the same name as the project** : `/enterprise` is now `/elan-enterprise`, and `/roms/enterprise` is `/roms/elan-enterprise`. Rename yours, or it won't find your files.
+
 ## 28th December 2026 : version 1.2
 
 - **Shift-Pause goes to the launcher's menu**, and so does Ctrl-Alt-AltGr with Shift, on a board that has the launcher.
