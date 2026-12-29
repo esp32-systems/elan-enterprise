@@ -4,11 +4,11 @@ The Enterprise needs three. None is in the repository, or built in.
 
 ## Where they go
 
-**`/elan-enterprise/system/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there. There is nothing to build or join.
+**`/systems/roms/elan-enterprise/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there. There is nothing to build or join.
 
 - If any is missing, or is the wrong size, the display lists it. It starts by itself when they are all there.
 - Or send them from the PC to a board that is running, even one that is waiting for them : `python3 source/scripts/control.py roms`.
-- **On the PC** the "SD card" is the `-storage` directory, so it is `elan-enterprise/system/` in that. If they aren't there, `build/roms/elan-enterprise/`, beside the program, is looked in. That is where `getroms.py` puts them.
+- **On the PC** the "SD card" is the `-storage` directory, so it is `systems/roms/elan-enterprise/` in that. If they aren't there, `build/roms/elan-enterprise/`, beside the program, is looked in. That is where `getroms.py` puts them.
 
 ## What is needed
 
