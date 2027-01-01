@@ -19,7 +19,7 @@ These are others', so they are kept in `documents/reference` and `documents/ep12
 | --- | --- |
 | ep128emu, by István Varga : https://github.com/istvan-v/ep128emu | Information only. The keyboard matrix (`ep_keys.cfg`), the EXDOS card's ports ($10–$1F) and status bits, the `.tap` file header, how Dave's timer and 1Hz interrupts behave, and checking the Nick pixel bit order |
 | MAME (the `ep64` / `ep128` driver) | The ROM file names, and which chip holds which ROM |
-| "Decoding Z80 Opcodes", by Cristian Dinu : http://www.z80.info/decoding.htm | The x/y/z/p/q opcode structure that `source/scripts/z80gen.py` uses to generate the Z80 |
+| "Decoding Z80 Opcodes", by Cristian Dinu : http://www.z80.info/decoding.htm | The x/y/z/p/q opcode structure that the Z80 was first generated from |
 | "The Undocumented Z80 Documented", by Sean Young | The undocumented instructions and flags (bits 3 and 5, MEMPTR, block instructions) |
 | ZEXDOC and ZEXALL, by Frank Cringle (the Z80 instruction exercisers) | Testing the Z80 : every ZEXDOC and ZEXALL test passes |
 | The WD1770 data sheet (Western Digital) | The floppy controller's commands and status bits |

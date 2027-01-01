@@ -17,7 +17,7 @@ It follows the reference design, `/aux/systems/common/reference.md`, and `/aux/s
 | `source/enterprise` | The application : options, ROMs, keys, menu, settings |
 | `source/components/enterprise` | The machine : `_machine` (memory, ports, a frame), `_run` (frames at the right speed), `_keyboard`, `_disk`, `_tape`, `_media` (files, cartridges, programs, starting up) |
 | `source/components/nick`, `dave` | The video, and the sound and interrupts |
-| `source/components/z80` | The Aquarius+'s |
+| `source/shared/parts/z80` | The Aquarius+'s |
 | The other components | The X16's |
 | `documents/reference`, `documents/ep128` | Others' documents and ROMs, not committed (`sources.md`) |
 
