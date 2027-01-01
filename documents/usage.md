@@ -112,7 +112,7 @@ Many games load more files, without saying from where, so while a tape is in and
 
 | Key | Does |
 | --- | --- |
-| Print Screen, or F12 | The menu |
+| Print Screen | The menu |
 | Scroll Lock | The debugger : stop, and run again |
 | Ctrl-F12 | Turbo : as fast as it will go, and back to 4MHz |
 | Ctrl-Escape | Reset, clearing the memory |
