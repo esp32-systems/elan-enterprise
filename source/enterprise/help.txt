@@ -14,7 +14,7 @@
   -dump <file>     save memory as the Z80 sees it, 64K, when it closes
   -wav <file>      record the sound, instead of playing it
 
-Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape reset.
+Ctrl-F11 the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape reset.
 
 Its ROMs go in roms/elan-enterprise on the storage : see documents/roms.md.
 Files are on the storage, or the PC (a name that is a file in the current directory, or a

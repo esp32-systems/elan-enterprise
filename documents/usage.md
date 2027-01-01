@@ -84,7 +84,7 @@ build/enterprise -storage disks -disk disks/games.img
 
 ### Disks
 
-EXDOS works with disk images : a copy of the disk, sector by sector, usually 737,280 bytes (720K, 80 tracks, 2 sides, 9 sectors). The geometry is taken from the disk's boot sector, or otherwise from the image's size. Put one in with `-disk`, or from the menu (Print Screen, Disk A:).
+EXDOS works with disk images : a copy of the disk, sector by sector, usually 737,280 bytes (720K, 80 tracks, 2 sides, 9 sectors). The geometry is taken from the disk's boot sector, or otherwise from the image's size. Put one in with `-disk`, or from the menu (Ctrl-F11, Disk A:).
 
 If a disk is in drive A: when the machine starts, EXDOS boots from it and runs its start-up file if it has one (the games compilation disks start a loader menu). Otherwise, from BASIC :
 
@@ -114,14 +114,14 @@ Many games load more files, without saying from where, so while a tape is in and
 
 | Key | Does |
 | --- | --- |
-| Print Screen | The menu |
+| Ctrl-F11 | The menu |
 | Scroll Lock | The debugger : stop, and run again |
 | Ctrl-F12 | Turbo : as fast as it will go, and back to 4MHz |
 | Ctrl-Escape | Reset, clearing the memory |
 
 ## The menu
 
-Print Screen opens it over the display, and the Enterprise stops until it is closed. Up and Down choose, Left and Right change, Return does it, and Print Screen or Escape closes it. In a list of files Page Up and Page Down move faster, and Escape goes back.
+Ctrl-F11 opens it over the display, and the Enterprise stops until it is closed. Up and Down choose, Left and Right change, Return does it, and Ctrl-F11 or Escape closes it. In a list of files Page Up and Page Down move faster, and Escape goes back.
 
 | Item | |
 | --- | --- |
@@ -178,7 +178,7 @@ Scroll Lock stops the Z80 and shows the debugger : the registers (with the alter
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. In the Windows and Linux downloads it is beside the emulator, as `control.py`, and needs Python 3. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
 control.py put games.img disks/      copy a disk to the SD card

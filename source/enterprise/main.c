@@ -10,7 +10,7 @@
 // *******************************************************************************************
 //
 //      Runs the Enterprise in real time, a frame (about a 50th of a second) at a time. Scroll Lock stops
-//      it, in the debugger (the runtime's -debug starts it stopped), and Print Screen opens the menu.
+//      it, in the debugger (the runtime's -debug starts it stopped), and Ctrl-F11 opens the menu.
 //
 //      In the runtime, these options can be given too (help.txt) ; files are on the PC if there is one
 //      of that name, otherwise on the storage :
@@ -242,7 +242,7 @@ int MAINPROGRAM(void) {
     #ifdef CPU_DEBUGGER
     DBGSetIdle(CTLUpdate);                                                          // Commands work in the debugger too.
     #endif
-    LOG("Enterprise 128 running : Print Screen the menu, Scroll Lock the debugger");
+    LOG("Enterprise 128 running : Ctrl-F11 the menu, Scroll Lock the debugger");
     EPStartClock();
     while (COMAppRunning()) {
         CTLUpdate();                                                                // Commands from control.py
