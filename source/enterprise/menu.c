@@ -93,7 +93,7 @@ static bool drawBox = true;                                                     
  */
 static void _StartAtHome(void) {
     FSOBJECTINFO info;
-    if (strcmp(directory,"/") == 0 && FSStatus("/elan-enterprise",&info) >= 0 && info.isDirectory) strcpy(directory,"/elan-enterprise");
+    if (strcmp(directory,"/") == 0 && FSStatus("/software/elan-enterprise",&info) >= 0 && info.isDirectory) strcpy(directory,"/software/elan-enterprise");
 }
 
 // *******************************************************************************************
