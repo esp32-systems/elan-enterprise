@@ -28,6 +28,8 @@ Options go after `ARGS=`, in quotes : `make run ARGS="-disk games.img -speed 8"`
 
 | Option | Does |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-cart <file>` | Put a cartridge (a 16K to 64K ROM file) in. `-cart none` for no cartridge (EXOS starts the word processor); `-cart basic` for BASIC 2.1, which is the default |
 | `-load <file>` | A program, cartridge, disk or tape, as its extension says |
 | `-disk <image>` | The disk in drive A: (`-diska` also works) |
